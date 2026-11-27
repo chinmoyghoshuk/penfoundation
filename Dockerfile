@@ -18,6 +18,12 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
+# The app never uses npm/npx/corepack at runtime (CMD is plain node); removing
+# them drops their bundled deps (pacote, sigstore, brace-expansion, ip-address)
+# from the image's vulnerability surface.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+  /usr/local/lib/node_modules/corepack /usr/local/bin/corepack
+
 # output: 'standalone' emits a minimal server with only the deps it actually uses
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
